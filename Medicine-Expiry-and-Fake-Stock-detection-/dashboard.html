@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #f5f7fa;
+      text-align: center;
+    }
+
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+    }
+
+    .container {
+      margin: 30px;
+    }
+
+    h2 {
+      font-size: 35px;
+      margin-bottom: 30px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, 150px);
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .actions button {
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .add { background: #28a745; }
+    .stock { background: #007bff; }
+    .exp { background: #dc3545; }
+    .dup { background: #ff9800; }
+
+    .slider {
+      width: 320px;
+      height: 220px;
+      margin: auto;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .slider img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    .thought {
+      margin-top: 15px;
+      font-style: italic;
+      color: #555;
+      font-size: 17px;
+    }
+
+    .next-btn {
+      margin-top: 30px;
+    }
+
+    .next-btn button {
+      background: #007bff;
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .next-btn button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Medical Dashboard 💊</h1>
+</header>
+
+<div class="container">
+
+  <h2>Welcome to Medical System</h2>
+
+  <div class="actions">
+    <button class="add" onclick="goAdd()">➕ Add</button>
+    <button class="stock" onclick="goStock()">📦 Stock</button>
+    <button class="exp" onclick="goExpiry()">❌ Expired</button>
+    <button class="dup" onclick="goDuplicate()">⚠ Duplicate</button>
+  </div>
+
+  <!-- SLIDER -->
+  <div class="slider">
+    <img id="sliderImage" src="https://images.unsplash.com/photo-1580281657527-47c6c3c8b3c2">
+  </div>
+
+  <div class="thought" id="thoughtText">
+    "Proper medicine stock saves lives."
+  </div>
+
+  <div class="next-btn">
+    <button onclick="goNext()">Next ➡</button>
+  </div>
+
+</div>
+
+<script>
+
+// 🌟 ONLINE IMAGES (NO FOLDER ISSUE)
+let images = [
+  "https://images.unsplash.com/photo-1584362917165-526a968579e8",
+  "https://images.unsplash.com/photo-1585435557343-3b092031a831",
+  "https://images.unsplash.com/photo-1587854692152-cbe660dbde88",
+  "https://images.unsplash.com/photo-1603398938378-e54eab446dde"
+];
+
+// 💬 THOUGHTS
+let thoughts = [
+  "Medicines managed well can save lives.",
+  "Every pill carries the power to heal.",
+  "Right stock at right time is critical.",
+  "Pharmacy is not business, it's responsibility."
+];
+
+let index = 0;
+
+function changeSlide(){
+  index = (index + 1) % images.length;
+
+  document.getElementById("sliderImage").src = images[index];
+  document.getElementById("thoughtText").innerText = thoughts[index];
+}
+
+setInterval(changeSlide, 3000);
+
+// NAVIGATION
+function goAdd(){ window.location.href="index.html"; }
+function goStock(){ window.location.href="stock.html"; }
+function goExpiry(){ window.location.href="expiry.html"; }
+function goDuplicate(){ window.location.href="duplicate.html"; }
+function goNext(){ window.location.href="index.html"; }
+
+</script>
+
+</body>
+</html>

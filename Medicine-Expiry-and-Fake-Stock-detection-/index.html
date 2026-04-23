@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Medicine</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #f5f7fa;
+      text-align: center;
+    }
+
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+    }
+
+    .container {
+      margin-top: 80px;
+    }
+
+    input, select {
+      display: block;
+      margin: 10px auto;
+      padding: 10px;
+      width: 250px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin: 8px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .add-btn { background: #28a745; }
+    .nav-btn { background: #007bff; }
+    .stock-btn { background: #28a745; }
+
+    #msg {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Medical Store System 💊</h1>
+</header>
+
+<div class="container">
+
+  <h2>Add Medicine</h2>
+
+  <input id="name" placeholder="Medicine Name">
+
+  <select id="category">
+    <option>Tablet</option>
+    <option>Syrup</option>
+    <option>Injection</option>
+    <option>Supplement</option>
+  </select>
+
+  <input type="number" id="qty" placeholder="Quantity">
+
+  <!-- ✅ NEW BATCH INPUT -->
+  <input id="batch" placeholder="Batch No">
+
+  <!-- ✅ EXPIRY -->
+  <input type="date" id="expiry">
+
+  <button class="add-btn" onclick="addMedicine()">Add Medicine</button>
+
+  <p id="msg"></p>
+
+  <div>
+    <button class="nav-btn" onclick="goBack()">⬅ Back</button>
+    <button class="nav-btn" onclick="goNext()">Next ➡</button>
+  </div>
+
+  <div>
+    <button class="stock-btn" onclick="goStock()">Stock 📦</button>
+  </div>
+
+</div>
+
+<script>
+
+// =======================
+// ADD MEDICINE (FINAL FIXED)
+// =======================
+function addMedicine() {
+
+  let name = document.getElementById("name").value;
+  let category = document.getElementById("category").value;
+  let qty = document.getElementById("qty").value;
+  let batch = document.getElementById("batch").value; // ✅ NEW
+  let expiry = document.getElementById("expiry").value;
+
+  if (!name || !category || !qty || !batch || !expiry) {
+    document.getElementById("msg").innerText = "⚠ Fill all fields";
+    document.getElementById("msg").style.color = "red";
+    return;
+  }
+
+  fetch("http://localhost:5000/add", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: name,
+      category: category,
+      qty: qty,
+      batch: batch,   // ✅ SEND
+      expiry: expiry  // ✅ SEND
+    })
+  })
+  .then(res => res.text())
+  .then(data => {
+    document.getElementById("msg").innerText = data;
+    document.getElementById("msg").style.color = "green";
+
+    // clear
+    document.getElementById("name").value = "";
+    document.getElementById("qty").value = "";
+    document.getElementById("batch").value = "";
+    document.getElementById("expiry").value = "";
+  })
+  .catch(err => {
+    console.log(err);
+    document.getElementById("msg").innerText = "❌ Backend not connected";
+    document.getElementById("msg").style.color = "red";
+  });
+}
+
+
+// =======================
+// NAVIGATION
+// =======================
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+function goNext() {
+  window.location.href = "expiry.html";
+}
+
+function goStock() {
+  window.location.href = "stock.html";
+}
+
+</script>
+
+</body>
+</html>

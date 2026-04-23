@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Expiry Medicines</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #f5f7fa;
+      text-align: center;
+    }
+
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+    }
+
+    .container {
+      margin: 30px;
+    }
+
+    table {
+      margin: auto;
+      border-collapse: collapse;
+      width: 95%;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+    }
+
+    th {
+      background: #2c3e50;
+      color: white;
+    }
+
+    .expired { color: red; }
+    .near { color: orange; }
+
+    .nav-buttons {
+      margin-top: 30px;
+    }
+
+    .nav-buttons button {
+      background: #007bff;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      margin: 8px;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Expiry Medicines ⚠</h1>
+</header>
+
+<div class="container">
+
+  <h2>Expired & Near Expiry Medicines</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Batch</th>
+        <th>Expiry</th>
+        <th>Days Left</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="data"></tbody>
+  </table>
+
+  <div class="nav-buttons">
+    <button onclick="goBack()">⬅ Back</button>
+    <button onclick="goNext()">Next ➡</button>
+  </div>
+
+</div>
+
+<script>
+
+fetch("http://localhost:5000/all")
+  .then(res => res.json())
+  .then(data => {
+
+    let rows = "";
+    let today = new Date();
+    let alertMsg = "";
+
+    data.forEach(m => {
+
+      if(!m.expiry) return;
+
+      let expDate = new Date(m.expiry);
+      let days = Math.ceil((expDate - today) / (1000*60*60*24));
+
+      let status = "";
+      let className = "";
+
+      if(days < 0){
+        status = "Expired";
+        className = "expired";
+        alertMsg += `❌ ${m.name} already expired!\n`;
+      }
+      else if(days <= 30){
+        status = "Near Expiry";
+        className = "near";
+        alertMsg += `⚠ ${m.name} expires in ${days} days\n`;
+      } 
+      else {
+        return; // skip safe medicines
+      }
+
+      rows += `<tr class="${className}">
+        <td>${m.name}</td>
+        <td>${m.batch || "-"}</td>
+        <td>${m.expiry}</td>
+        <td>${days}</td>
+        <td>${status}</td>
+      </tr>`;
+    });
+
+    document.getElementById("data").innerHTML =
+      rows || "<tr><td colspan='5'>No expiry data</td></tr>";
+
+    // 🔔 POPUP ALERT
+    if(alertMsg){
+      alert(alertMsg);
+    }
+
+  })
+  .catch(() => {
+    document.getElementById("data").innerHTML =
+      "<tr><td colspan='5'>Error loading data ❌</td></tr>";
+  });
+
+
+// NAVIGATION
+function goBack(){
+  window.location.href = "stock.html";
+}
+
+function goNext(){
+  window.location.href = "duplicate.html";
+}
+
+</script>
+
+</body>
+</html>

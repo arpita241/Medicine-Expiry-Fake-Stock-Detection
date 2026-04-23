@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Duplicate Stock</title>
+
+  <style>
+    body { margin:0; font-family:Arial; background:#f5f7fa; text-align:center; }
+    header { background:#2c3e50; color:white; padding:15px; }
+
+    .container { margin:20px; }
+
+    .warning { color:red; font-weight:bold; margin-bottom:10px; }
+
+    .summary { margin-bottom:15px; font-weight:bold; }
+
+    input { padding:10px; width:250px; margin-bottom:15px; }
+
+    table {
+      margin:auto;
+      width:95%;
+      border-collapse:collapse;
+      background:white;
+    }
+
+    th, td {
+      padding:10px;
+      border:1px solid #ddd;
+    }
+
+    th { background:#2c3e50; color:white; }
+
+    .duplicate { background:#ffe0b3; }
+
+    button {
+      padding:6px 10px;
+      border:none;
+      border-radius:5px;
+      cursor:pointer;
+    }
+
+    .delete { background:red; color:white; }
+
+    .nav-buttons button {
+      background:#007bff;
+      color:white;
+      padding:10px 20px;
+      margin-top:20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Duplicate Medicines ⚠</h1>
+</header>
+
+<div class="container">
+
+  <div class="warning">
+    ⚠ Duplicate batches detected
+  </div>
+
+  <div class="summary" id="summary"></div>
+
+  <input type="text" placeholder="Search..." onkeyup="searchData(this.value)">
+
+  <table>
+    <thead>
+      <tr>
+        <th>Batch</th>
+        <th>Name</th>
+        <th>Expiry</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="data"></tbody>
+  </table>
+
+  <div class="nav-buttons">
+    <button onclick="goBack()">⬅ Back</button>
+  </div>
+
+</div>
+
+<script>
+
+let allData = [];
+
+// LOAD DATA
+function loadData(){
+  fetch("http://localhost:5000/duplicate")
+    .then(res => res.json())
+    .then(data => {
+
+      allData = data;
+      displayData(data);
+
+    })
+    .catch(()=>{
+      document.getElementById("data").innerHTML =
+        "<tr><td colspan='4'>Error loading ❌</td></tr>";
+    });
+}
+
+// DISPLAY
+function displayData(data){
+
+  let table = document.getElementById("data");
+  let summary = document.getElementById("summary");
+
+  table.innerHTML = "";
+
+  if(data.length === 0){
+    table.innerHTML = "<tr><td colspan='4'>No duplicates</td></tr>";
+    summary.innerText = "No duplicate found";
+    return;
+  }
+
+  summary.innerText = "Total Duplicate Records: " + data.length;
+
+  data.forEach(m => {
+
+    let row = `<tr class="duplicate">
+      <td>${m.batch}</td>
+      <td>${m.name}</td>
+      <td>${m.expiry || "-"}</td>
+      <td>
+        <button class="delete" onclick="deleteItem(${m.id})">Delete</button>
+      </td>
+    </tr>`;
+
+    table.innerHTML += row;
+  });
+}
+
+// DELETE SINGLE
+function deleteItem(id){
+  if(!confirm("Delete this medicine?")) return;
+
+  fetch("http://localhost:5000/delete/"+id,{
+    method:"DELETE"
+  }).then(()=>loadData());
+}
+
+// SEARCH
+function searchData(val){
+  val = val.toLowerCase();
+
+  let filtered = allData.filter(m =>
+    m.name.toLowerCase().includes(val) ||
+    m.batch.toLowerCase().includes(val)
+  );
+
+  displayData(filtered);
+}
+
+// NAV
+function goBack(){
+  window.location.href = "expiry.html";
+}
+
+// INIT
+loadData();
+
+</script>
+
+</body>
+</html>

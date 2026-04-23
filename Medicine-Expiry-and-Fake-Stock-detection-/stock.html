@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Stock</title>
+
+  <style>
+    body { margin:0; font-family:Arial; background:#f5f7fa; text-align:center; }
+    header { background:#2c3e50; color:white; padding:15px; }
+
+    .container { margin:20px; }
+
+    .cards {
+      display:flex;
+      justify-content:center;
+      gap:15px;
+      margin-bottom:20px;
+    }
+
+    .card {
+      padding:15px;
+      border-radius:10px;
+      color:white;
+      width:150px;
+    }
+
+    .total{background:#007bff;}
+    .tablet{background:#28a745;}
+    .syrup{background:#ffc107;color:black;}
+    .injection{background:#dc3545;}
+    .supplement{background:purple;} /* ✅ NEW */
+
+    input, select {
+      padding:10px;
+      margin:5px;
+    }
+
+    table {
+      margin:auto;
+      border-collapse:collapse;
+      width:95%;
+      background:white;
+    }
+
+    th, td {
+      padding:10px;
+      border:1px solid #ddd;
+    }
+
+    th {
+      background:#2c3e50;
+      color:white;
+    }
+
+    button {
+      padding:6px 10px;
+      margin:2px;
+      border:none;
+      cursor:pointer;
+    }
+
+    .edit { background:green; color:white; }
+    .delete { background:red; color:white; }
+    .sale { background:orange; color:white; }
+
+    .nav-buttons {
+      margin-top: 20px;
+    }
+
+    .nav-buttons button {
+      background:#007bff;
+      color:white;
+      padding:10px 20px;
+      font-size:16px;
+      border-radius:5px;
+      margin:10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Stock Management 📦</h1>
+</header>
+
+<div class="container">
+
+  <!-- Summary -->
+  <div class="cards">
+    <div class="card total" id="total">0</div>
+    <div class="card tablet" id="tablet">0</div>
+    <div class="card syrup" id="syrup">0</div>
+    <div class="card injection" id="injection">0</div>
+    <div class="card supplement" id="supplement">0</div> <!-- ✅ NEW -->
+  </div>
+
+  <!-- Add -->
+  <input id="name" placeholder="Medicine Name">
+  <input id="batch" placeholder="Batch No">
+
+  <select id="category">
+    <option>Tablet</option>
+    <option>Syrup</option>
+    <option>Injection</option>
+    <option>Supplement</option>
+  </select>
+
+  <input type="number" id="qty" placeholder="Quantity">
+
+  <button onclick="addMedicine()">Add</button>
+
+  <br><br>
+
+  <!-- Search -->
+  <input id="searchBox" placeholder="Search..." onkeyup="searchMed()">
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Batch</th>
+        <th>Category</th>
+        <th>Qty</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="stockData"></tbody>
+  </table>
+
+  <div class="nav-buttons">
+    <button onclick="goBack()">⬅ Back</button>
+    <button onclick="goNext()">Next ➡</button>
+  </div>
+
+</div>
+
+<script>
+
+let medicines = [];
+
+// LOAD
+function loadStock(){
+  fetch("http://localhost:5000/all")
+    .then(res=>res.json())
+    .then(data=>{
+      medicines = data;
+      displayData(data);
+    });
+}
+
+// DISPLAY
+function displayData(data){
+
+  let table = document.getElementById("stockData");
+  table.innerHTML = "";
+
+  let total=0, tab=0, syr=0, inj=0, sup=0; // ✅ NEW
+
+  data.forEach(m => {
+
+    total++;
+
+    if(m.category=="Tablet") tab++;
+    else if(m.category=="Syrup") syr++;
+    else if(m.category=="Injection") inj++;
+    else if(m.category=="Supplement") sup++; // ✅ NEW
+
+    let row = `<tr>
+      <td>${m.name}</td>
+      <td>${m.batch || "-"}</td>
+      <td>${m.category}</td>
+      <td>${m.qty}</td>
+      <td>
+        <button class="sale" onclick="sell(${m.id})">Sell</button>
+        <button class="edit" onclick="edit(${m.id}, '${m.name}', '${m.category}', ${m.qty}, '${m.batch}')">Edit</button>
+        <button class="delete" onclick="del(${m.id})">Delete</button>
+      </td>
+    </tr>`;
+
+    table.innerHTML += row;
+  });
+
+  document.getElementById("total").innerText="Total: "+total;
+  document.getElementById("tablet").innerText="Tablet: "+tab;
+  document.getElementById("syrup").innerText="Syrup: "+syr;
+  document.getElementById("injection").innerText="Injection: "+inj;
+  document.getElementById("supplement").innerText="Supplement: "+sup; // ✅ NEW
+}
+
+// ADD
+function addMedicine(){
+
+  let name = document.getElementById("name").value;
+  let batch = document.getElementById("batch").value;
+  let category = document.getElementById("category").value;
+  let qty = document.getElementById("qty").value;
+
+  if(!name || !qty || !batch){
+    alert("Fill all fields ❌");
+    return;
+  }
+
+  fetch("http://localhost:5000/add",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name, batch, category, qty})
+  }).then(()=>{
+    document.getElementById("name").value="";
+    document.getElementById("batch").value="";
+    document.getElementById("qty").value="";
+    loadStock();
+  });
+}
+
+// SELL
+function sell(id){
+  let qty = prompt("Kitna sell karna hai?");
+  if(!qty || qty <= 0){
+    alert("Valid quantity daalo ❌");
+    return;
+  }
+
+  fetch("http://localhost:5000/sell",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id, qty})
+  }).then(()=>loadStock());
+}
+
+// DELETE
+function del(id){
+  if(!confirm("Delete karna hai?")) return;
+
+  fetch("http://localhost:5000/delete/"+id,{
+    method:"DELETE"
+  }).then(()=>loadStock());
+}
+
+// EDIT
+function edit(id, oldName, oldCategory, oldQty, oldBatch){
+
+  let name = prompt("New name:", oldName);
+  let batch = prompt("Batch:", oldBatch);
+  let category = prompt("Category:", oldCategory);
+  let qty = prompt("Qty:", oldQty);
+
+  if(!name || !batch || !category || !qty){
+    alert("Invalid input ❌");
+    return;
+  }
+
+  fetch("http://localhost:5000/update",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id,name,batch,qty,category})
+  }).then(()=>loadStock());
+}
+
+// SEARCH
+function searchMed(){
+  let val = document.getElementById("searchBox").value.toLowerCase();
+
+  let filtered = medicines.filter(m =>
+    m.name.toLowerCase().includes(val) ||
+    m.category.toLowerCase().includes(val) ||
+    (m.batch && m.batch.toLowerCase().includes(val))
+  );
+
+  displayData(filtered);
+}
+
+// NAV
+function goBack(){ window.location.href = "index.html"; }
+function goNext(){ window.location.href = "expiry.html"; }
+
+loadStock();
+
+</script>
+
+</body>
+</html>

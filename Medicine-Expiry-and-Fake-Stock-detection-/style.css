@@ -1,0 +1,112 @@
+body {
+  margin: 0;
+  font-family: Arial;
+}
+
+/* Layout */
+.main {
+  display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 200px;
+  background: #2c3e50;
+  color: white;
+  height: 100vh;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  text-align: center;
+}
+
+.sidebar button {
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  border: none;
+  background: #3498db;
+  color: white;
+  cursor: pointer;
+}
+
+.sidebar button:hover {
+  background: #2980b9;
+}
+
+/* Content */
+.content {
+  flex: 1;
+  padding: 20px;
+}
+
+/* Header */
+header {
+  background: #3498db;
+  color: white;
+  padding: 10px;
+  text-align: center;
+}
+
+/* Alert Box */
+.alert-box {
+  margin: 10px 0;
+  padding: 10px;
+  background: #ffe6e6;
+  border-left: 5px solid red;
+  display: none;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+th {
+  background: #34495e;
+  color: white;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+tr:hover {
+  background: #f1f1f1;
+}
+
+/* Form */
+.form-box {
+  margin-top: 20px;
+}
+
+input {
+  padding: 8px;
+  margin: 5px;
+}
+
+/* Navigation Buttons (Blue Back & Next) */
+.nav-buttons {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.nav-buttons button {
+  padding: 10px 20px;
+  margin: 10px;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.nav-buttons button:hover {
+  background-color: #2980b9;
+}
